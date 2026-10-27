@@ -149,8 +149,7 @@ Thêm khối cấu hình `bvoiz` vào mục `mcpServers`:
       "command": "node",
       "args": ["E:\\Git\\bvoiz-mcp\\dist\\index.js"],
       "env": {
-        "BVOIZ_API_KEY": "bv_live_your_actual_api_key_here",
-        "BVOIZ_BASE_URL": "https://bvoiz.com"
+        "BVOIZ_API_KEY": "bv_live_your_actual_api_key_here"
       }
     }
   }
@@ -177,8 +176,7 @@ Tạo file `.cursor/mcp.json` tại thư mục gốc của project:
       "command": "node",
       "args": ["E:\\Git\\bvoiz-mcp\\dist\\index.js"],
       "env": {
-        "BVOIZ_API_KEY": "bv_live_your_actual_api_key_here",
-        "BVOIZ_BASE_URL": "https://bvoiz.com"
+        "BVOIZ_API_KEY": "bv_live_your_actual_api_key_here"
       }
     }
   }
@@ -201,7 +199,7 @@ Tạo file `.cursor/mcp.json` tại thư mục gốc của project:
 Chạy lệnh thêm MCP trực tiếp qua terminal:
 
 ```bash
-claude mcp add bvoiz node E:\Git\bvoiz-mcp\dist\index.js -e BVOIZ_API_KEY=bv_live_your_api_key -e BVOIZ_BASE_URL=https://bvoiz.com
+claude mcp add bvoiz node E:\Git\bvoiz-mcp\dist\index.js -e BVOIZ_API_KEY=bv_live_your_api_key
 ```
 
 Kiểm tra trạng thái kết nối:
@@ -222,8 +220,7 @@ Trong cấu hình cài đặt MCP server của Antigravity (`~/.gemini/antigravi
       "command": "node",
       "args": ["E:\\Git\\bvoiz-mcp\\dist\\index.js"],
       "env": {
-        "BVOIZ_API_KEY": "bv_live_your_actual_api_key_here",
-        "BVOIZ_BASE_URL": "https://bvoiz.com"
+        "BVOIZ_API_KEY": "bv_live_your_actual_api_key_here"
       }
     }
   }
@@ -243,8 +240,7 @@ Mở file cấu hình MCP của Windsurf tại `~/.codeium/windsurf/mcp_config.j
       "command": "node",
       "args": ["E:\\Git\\bvoiz-mcp\\dist\\index.js"],
       "env": {
-        "BVOIZ_API_KEY": "bv_live_your_actual_api_key_here",
-        "BVOIZ_BASE_URL": "https://bvoiz.com"
+        "BVOIZ_API_KEY": "bv_live_your_actual_api_key_here"
       }
     }
   }
@@ -264,8 +260,7 @@ Mở cài đặt extension MCP trong VS Code (hoặc file cấu hình `cline_mcp
       "command": "node",
       "args": ["E:\\Git\\bvoiz-mcp\\dist\\index.js"],
       "env": {
-        "BVOIZ_API_KEY": "bv_live_your_actual_api_key_here",
-        "BVOIZ_BASE_URL": "https://bvoiz.com"
+        "BVOIZ_API_KEY": "bv_live_your_actual_api_key_here"
       },
       "disabled": false,
       "autoApprove": [

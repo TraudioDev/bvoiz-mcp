@@ -21,7 +21,6 @@ async function main() {
     env: {
       ...process.env,
       // BVOIZ_API_KEY: "bv_live_your_api_key_here",
-      BVOIZ_BASE_URL: process.env.BVOIZ_BASE_URL || "https://bvoiz.com",
     },
   });
 

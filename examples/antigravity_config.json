@@ -4,8 +4,7 @@
       "command": "node",
       "args": ["E:\\Git\\bvoiz-mcp\\dist\\index.js"],
       "env": {
-        "BVOIZ_API_KEY": "bv_live_your_actual_api_key_here",
-        "BVOIZ_BASE_URL": "https://bvoiz.com"
+        "BVOIZ_API_KEY": "bv_live_your_actual_api_key_here"
       }
     }
   }
