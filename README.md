@@ -431,5 +431,4 @@ Sau khi kết nối BVoiz MCP, bạn có thể ra lệnh trực tiếp bằng ti
 - 🌐 **Trang chủ BVoiz**: [https://bvoiz.com](https://bvoiz.com)
 - 📖 **Tài liệu API BVoiz**: [https://help.bvoiz.com](https://help.bvoiz.com)
 - 💬 **Kênh hỗ trợ Telegram**: [https://t.me/BvoizCom](https://t.me/BvoizCom)
-- 📞 **Zalo hỗ trợ**: [0358691671](https://zalo.me/0358691671)
 - 📜 **Giấy phép**: Phát hành theo giấy phép mã nguồn mở [MIT License](LICENSE).
