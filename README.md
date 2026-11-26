@@ -301,11 +301,13 @@ Mở cài đặt extension MCP trong VS Code (hoặc file cấu hình `cline_mcp
 ### Chi tiết các công cụ trọng tâm
 
 #### 1. `bvoiz_synthesize_speech`
-Chuyển đổi văn bản thành giọng nói tiếng Việt/đa ngôn ngữ.
+Chuyển đổi văn bản thành giọng nói tiếng Việt / tiếng Anh (đa ngôn ngữ).
 
 **Tham số:**
 - `text` *(string, bắt buộc)*: Nội dung văn bản cần đọc.
-- `speaker_id` *(string, tùy chọn)*: ID giọng đọc (ví dụ: `bvoiz_nam_mb_muu_luoc`, `bvoiz_nu_mn_ngan_nguyen_sang_trong`).
+- `speaker_id` *(string, tùy chọn)*: ID giọng đọc (ví dụ: `bvoiz_nam_mb_muu_luoc`, `bvoiz_nu_mn_ngan_nguyen_sang_trong`, `bvoiz_en_guy`). Tra cứu qua `bvoiz_list_voices`.
+- `language` *(enum: 'vi' | 'en', tùy chọn, mặc định 'vi')*: Ngôn ngữ đọc. Giữ nguyên ngôn ngữ kịch bản người dùng mong muốn, không tự ý dịch sang tiếng Việt.
+- `locale` *(enum: 'vi-VN' | 'en-US', tùy chọn)*: Mã locale chuẩn ('vi-VN' hoặc 'en-US').
 - `speed` *(number, tùy chọn, mặc định 1.0)*: Tốc độ đọc từ 0.5 (chậm) đến 2.0 (nhanh).
 - `pitch` *(number, tùy chọn, mặc định 1.0)*: Cao độ từ 0.5 (trầm) đến 1.5 (cao).
 - `volume` *(number, tùy chọn, mặc định 100)*: Âm lượng từ 0 đến 100.
@@ -320,6 +322,8 @@ Chuyển đổi văn bản thành giọng nói tiếng Việt/đa ngôn ngữ.
   "success": true,
   "request_id": "1793101361_65189ec778e6df2f",
   "speaker_name": "Bá Kiên (Mưu Lược & Kịch Tính)",
+  "language": "vi",
+  "locale": "vi-VN",
   "audio_url": "https://bvoiz.com/storage/audio/1793101361_65189ec778e6df2f.mp3",
   "r2_url": "https://bvoiz.com/storage/r2/user-voices/2026-10-27/1793101361_65189ec778e6df2f.mp3",
   "char_count": 47,
@@ -332,12 +336,15 @@ Chuyển đổi văn bản thành giọng nói tiếng Việt/đa ngôn ngữ.
 ---
 
 #### 2. `bvoiz_clone_voice`
-Tạo một giọng nói nhân bản từ file âm thanh mẫu có sẵn trên máy tính của bạn.
+Tạo một giọng nói nhân bản từ file âm thanh mẫu có sẵn trên máy tính của bạn (hỗ trợ mẫu tiếng Việt và tiếng Anh).
 
 **Tham số:**
 - `name` *(string, bắt buộc)*: Tên đặt cho giọng nói nhân bản (ví dụ: `Giong_Doc_Cua_Toi`).
 - `audio_file_path` *(string, bắt buộc)*: Đường dẫn đến file âm thanh mẫu (WAV, MP3, M4A, FLAC, 5–15 giây thu âm rõ ràng, không lẫn tạp âm).
 - `gender` *(enum: 'Nam' | 'Nữ', tùy chọn, mặc định 'Nam')*: Giới tính giọng đọc.
+- `reference_language` *(enum: 'auto' | 'vi' | 'en', tùy chọn, mặc định 'auto')*: Ngôn ngữ của file âm thanh mẫu để mô hình AI nhận diện và trích xuất đặc trưng âm sắc chính xác nhất.
+- `language` *(enum: 'vi' | 'en', tùy chọn)*: Ngôn ngữ mặc định cho giọng nhân bản.
+- `locale` *(enum: 'vi-VN' | 'en-US', tùy chọn)*: Mã locale chuẩn.
 - `ref_text` *(string, tùy chọn)*: Nội dung câu nói có trong đoạn mẫu để hệ thống căn chỉnh âm chuẩn xác hơn.
 
 ---
@@ -371,8 +378,8 @@ AI Agent có thể đọc dữ liệu trực tiếp từ các URI sau mà không
 | `bvoiz_nu_mb_ha_linh_diu_dang` | Hà Linh | Nữ | Miền Bắc | Tâm sự đêm khuya, Kể chuyện cổ tích, Thơ ca |
 | `bvoiz_nam_mn_tan_tai_hao_sang` | Tấn Tài | Nam | Miền Nam | Review ẩm thực, Du lịch, Vlog đời sống miền Tây |
 | `bvoiz_nu_mt_thao_vy` | Thảo Vy | Nữ | Miền Trung | Thuyết minh phóng sự miền Trung, Phim tài liệu |
-| `vi-VN-HoaiMyNeural` | Hoài My | Nữ | Miền Bắc | Tin tức thời sự, Bài giảng điện tử, Tổng đài IVR |
-| `vi-VN-NamMinhNeural` | Nam Minh | Nam | Miền Bắc | Bản tin kinh tế, Hướng dẫn kỹ thuật, Chăm sóc KH |
+| `bvoiz_vi_hoaimy` | Hoài My | Nữ | Toàn quốc | Tin tức thời sự, Bài giảng điện tử, Tổng đài IVR |
+| `bvoiz_vi_namminh` | Nam Minh | Nam | Toàn quốc | Bản tin kinh tế, Hướng dẫn kỹ thuật, Chăm sóc KH |
 
 ---
 

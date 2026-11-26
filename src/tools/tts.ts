@@ -6,15 +6,24 @@ export function registerTtsTools(server: McpServer, client: BVoizClient) {
   // 1. Synthesize Speech (Full TTS)
   server.tool(
     "bvoiz_synthesize_speech",
-    "Chuyển đổi văn bản thành giọng nói AI tự nhiên (Vietnamese & Multilingual Text-to-Speech) sử dụng nền tảng BVoiz AI. Hỗ trợ điều chỉnh tốc độ, cao độ, âm lượng, định dạng file, và tùy chọn lưu file cục bộ.",
+    "Chuyển đổi văn bản thành giọng nói AI tự nhiên (Vietnamese & English Multilingual Text-to-Speech) sử dụng nền tảng BVoiz AI. Hỗ trợ chọn ngôn ngữ ('vi' hoặc 'en'), locale ('vi-VN' hoặc 'en-US'), điều chỉnh tốc độ, cao độ, âm lượng, định dạng file, và tùy chọn lưu file cục bộ.",
     {
       text: z.string().describe("Nội dung văn bản cần chuyển thành giọng nói"),
       speaker_id: z
         .string()
         .optional()
         .describe(
-          "ID giọng đọc (ví dụ: 'bvoiz_nam_mb_muu_luoc', 'bvoiz_nu_mn_ngan_nguyen_sang_trong', 'vi-VN-HoaiMyNeural'). Dùng công cụ bvoiz_list_voices để xem danh sách đầy đủ."
+          "ID giọng đọc (ví dụ: 'bvoiz_nam_mb_muu_luoc', 'bvoiz_nu_mn_ngan_nguyen_sang_trong', 'bvoiz_en_guy'). Dùng công cụ bvoiz_list_voices để tra cứu giọng đọc và các ngôn ngữ được hỗ trợ (supported_languages)."
         ),
+      language: z
+        .enum(["vi", "en"])
+        .optional()
+        .default("vi")
+        .describe("Ngôn ngữ đọc: 'vi' (tiếng Việt, mặc định) hoặc 'en' (tiếng Anh). Bảo toàn ngôn ngữ người dùng yêu cầu, không tự ý dịch sang tiếng Việt."),
+      locale: z
+        .enum(["vi-VN", "en-US"])
+        .optional()
+        .describe("Mã locale: 'vi-VN' (mặc định nếu language='vi') hoặc 'en-US' (mặc định nếu language='en')"),
       speed: z
         .number()
         .min(0.5)
@@ -55,12 +64,14 @@ export function registerTtsTools(server: McpServer, client: BVoizClient) {
         .optional()
         .describe("BVoiz API Key bắt đầu bằng 'bv_live_...'. Nếu đã cài biến môi trường BVOIZ_API_KEY thì không cần truyền."),
     },
-    async ({ text, speaker_id, speed, pitch, volume, audio_type, save_to_file, async: isAsync, api_key }) => {
+    async ({ text, speaker_id, language, locale, speed, pitch, volume, audio_type, save_to_file, async: isAsync, api_key }) => {
       try {
         const result = await client.synthesize(
           {
             input_text: text,
             speaker_id,
+            language,
+            locale,
             speed,
             pitch,
             volume,
@@ -79,10 +90,15 @@ export function registerTtsTools(server: McpServer, client: BVoizClient) {
           }
         }
 
+        const effectiveLang = result.language || language || "vi";
+        const effectiveLocale = result.locale || locale || (effectiveLang === "en" ? "en-US" : "vi-VN");
+
         const responseObj = {
           success: true,
           request_id: result.request_id,
           speaker_name: result.speaker_name,
+          language: effectiveLang,
+          locale: effectiveLocale,
           audio_url: result.audio_url,
           r2_url: result.r2_url || null,
           char_count: result.char_count,
@@ -96,6 +112,7 @@ export function registerTtsTools(server: McpServer, client: BVoizClient) {
         const summaryText = [
           `Đã chuyển văn bản sang giọng nói thành công!`,
           `- Người đọc: ${result.speaker_name || speaker_id || "Mặc định"}`,
+          `- Ngôn ngữ: ${effectiveLang} (${effectiveLocale})`,
           `- Số ký tự: ${result.char_count}`,
           result.duration_sec ? `- Thời lượng: ~${result.duration_sec}s` : null,
           `- Link âm thanh: ${result.r2_url || result.audio_url}`,
@@ -129,24 +146,35 @@ export function registerTtsTools(server: McpServer, client: BVoizClient) {
   // 2. Demo Synthesize (Free, no credits needed, max 300 chars)
   server.tool(
     "bvoiz_demo_synthesize",
-    "Thử nghiệm giọng đọc BVoiz AI hoàn toàn MIỄN PHÍ không cần tài khoản hay credits (tối đa 300 ký tự). Rất phù hợp để kiểm tra mẫu giọng trước khi chuyển đổi số lượng lớn.",
+    "Thử nghiệm giọng đọc BVoiz AI hoàn toàn MIỄN PHÍ không cần tài khoản hay credits (tối đa 300 ký tự). Hỗ trợ tiếng Việt ('vi') và tiếng Anh ('en'). Rất phù hợp để kiểm tra mẫu giọng trước khi chuyển đổi số lượng lớn.",
     {
       text: z.string().max(300).describe("Văn bản thử nghiệm (tối đa 300 ký tự)"),
       speaker_id: z
         .string()
         .optional()
-        .describe("Mã giọng đọc (ví dụ: 'bvoiz_nam_mb_muu_luoc', 'bvoiz_nu_mn_ngan_nguyen_sang_trong')"),
+        .describe("Mã giọng đọc (ví dụ: 'bvoiz_nam_mb_muu_luoc', 'bvoiz_nu_mn_ngan_nguyen_sang_trong', 'bvoiz_en_guy')"),
+      language: z
+        .enum(["vi", "en"])
+        .optional()
+        .default("vi")
+        .describe("Ngôn ngữ thử nghiệm: 'vi' (tiếng Việt, mặc định) hoặc 'en' (tiếng Anh)"),
+      locale: z
+        .enum(["vi-VN", "en-US"])
+        .optional()
+        .describe("Mã locale: 'vi-VN' hoặc 'en-US'"),
       speed: z.number().min(0.5).max(2.0).optional().default(1.0).describe("Tốc độ đọc (0.5 - 2.0)"),
       pitch: z.number().min(0.5).max(1.5).optional().default(1.0).describe("Cao độ giọng đọc (0.5 - 1.5)"),
       volume: z.number().min(0).max(100).optional().default(100).describe("Âm lượng (0 - 100)"),
       audio_type: z.enum(["mp3", "wav"]).optional().default("mp3").describe("Định dạng âm thanh ('mp3' hoặc 'wav')"),
       save_to_file: z.string().optional().describe("Đường dẫn file trên máy cục bộ để lưu âm thanh thử nghiệm"),
     },
-    async ({ text, speaker_id, speed, pitch, volume, audio_type, save_to_file }) => {
+    async ({ text, speaker_id, language, locale, speed, pitch, volume, audio_type, save_to_file }) => {
       try {
         const result = await client.synthesize({
           input_text: text,
           speaker_id,
+          language,
+          locale,
           speed,
           pitch,
           volume,
@@ -163,11 +191,14 @@ export function registerTtsTools(server: McpServer, client: BVoizClient) {
           }
         }
 
+        const effectiveLang = result.language || language || "vi";
+        const effectiveLocale = result.locale || locale || (effectiveLang === "en" ? "en-US" : "vi-VN");
+
         return {
           content: [
             {
               type: "text",
-              text: `Thử giọng BVoiz demo thành công!\n- Giọng đọc: ${result.speaker_name || speaker_id}\n- Audio URL: ${
+              text: `Thử giọng BVoiz demo thành công!\n- Giọng đọc: ${result.speaker_name || speaker_id}\n- Ngôn ngữ: ${effectiveLang} (${effectiveLocale})\n- Audio URL: ${
                 result.r2_url || result.audio_url
               }${localSavedPath ? `\n- Đã lưu tại: ${localSavedPath}` : ""}\n\n\`\`\`json\n${JSON.stringify(
                 result,

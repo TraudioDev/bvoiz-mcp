@@ -53,10 +53,12 @@ export class BVoizClient {
   }
 
   /**
-   * List all available voices from BVoiz
+   * List all available voices from BVoiz (optional language filter: 'vi', 'en', or 'all')
    */
-  async getVoices(): Promise<VoiceItem[]> {
-    const url = `${this.baseUrl}/api/tts/voices`;
+  async getVoices(language?: string): Promise<VoiceItem[]> {
+    const url = language && language !== "all"
+      ? `${this.baseUrl}/api/tts/voices?language=${encodeURIComponent(language)}`
+      : `${this.baseUrl}/api/tts/voices`;
     const res = await fetch(url, {
       method: "GET",
       headers: { Accept: "application/json" },
@@ -102,7 +104,7 @@ export class BVoizClient {
         volume: payload.volume ?? 100,
         audio_type: payload.audio_type || "mp3",
         language: payload.language,
-        model_id: payload.model_id,
+        locale: payload.locale,
         steps: payload.steps,
         async: payload.async ?? false,
       }),
@@ -127,6 +129,8 @@ export class BVoizClient {
           is_async: true,
           progress: 0,
           progress_text: "Đang xếp hàng xử lý trong hàng đợi...",
+          language: payload.language,
+          locale: payload.locale,
         };
       }
 
@@ -332,6 +336,9 @@ export class BVoizClient {
       gender?: "Nam" | "Nữ";
       audioFilePath: string;
       refText?: string;
+      referenceLanguage?: "auto" | "vi" | "en" | string;
+      language?: string;
+      locale?: string;
     },
     apiKey?: string
   ): Promise<ClonedVoice> {
@@ -358,6 +365,15 @@ export class BVoizClient {
     formData.append("gender", params.gender || "Nam");
     if (params.refText) {
       formData.append("ref_text", params.refText);
+    }
+    if (params.referenceLanguage) {
+      formData.append("reference_language", params.referenceLanguage);
+    }
+    if (params.language) {
+      formData.append("language", params.language);
+    }
+    if (params.locale) {
+      formData.append("locale", params.locale);
     }
     formData.append("audio_file", file);
 
@@ -390,7 +406,15 @@ export class BVoizClient {
   /**
    * Test a cloned voice
    */
-  async testCloneVoice(cloneId: string, text: string, apiKey?: string): Promise<TTSResult> {
+  async testCloneVoice(
+    cloneId: string,
+    text: string,
+    options: { language?: string; locale?: string; apiKey?: string } | string = {}
+  ): Promise<TTSResult> {
+    const apiKey = typeof options === "string" ? options : options.apiKey;
+    const language = typeof options === "object" ? options.language : undefined;
+    const locale = typeof options === "object" ? options.locale : undefined;
+
     const url = `${this.baseUrl}/api/clone/test`;
     const res = await fetch(url, {
       method: "POST",
@@ -401,6 +425,8 @@ export class BVoizClient {
       body: JSON.stringify({
         clone_id: cloneId,
         text,
+        language,
+        locale,
       }),
     });
 

@@ -6,15 +6,15 @@ export interface VoiceItem {
   id: string;
   name: string;
   language: string;
+  locale?: string;
+  supported_languages?: string[];
   gender: string;
   region: string;
   category: string;
   description: string;
   avatar_url?: string;
   sample_audio_url?: string;
-  model_id?: string;
-  ref_name?: string;
-  provider: "bvoiz" | "edge";
+  provider: "bvoiz";
   is_popular?: boolean;
 }
 
@@ -33,7 +33,8 @@ export interface TTSRequestPayload {
   volume?: number;
   audio_type?: "mp3" | "wav";
   language?: string;
-  model_id?: string;
+  locale?: string;
+  supported_languages?: string[];
   steps?: number;
   is_demo?: boolean;
   async?: boolean;
@@ -54,6 +55,8 @@ export interface TTSResult {
   progress?: number;
   progress_text?: string;
   error?: string;
+  language?: string;
+  locale?: string;
 }
 
 export interface ApiResponse<T> {
@@ -73,7 +76,12 @@ export interface ClonedVoice {
   gender?: string;
   ref_text?: string;
   audio_url?: string;
+  sample_audio_url?: string;
   created_at?: string;
+  reference_language?: string;
+  detected_language?: string;
+  language?: string;
+  locale?: string;
 }
 
 export interface UserAccount {
